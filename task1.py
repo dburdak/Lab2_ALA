@@ -18,6 +18,11 @@ def get_eigs(matrix):
 
 def task2(image):
     image_raw = imread(image)
+    image_rw = np.clip(image_raw)
+
+    plt.imshow(image_rw)
+    plt.title(f'Original')
+    plt.show()
    # print(image_raw.shape)
     #print(image_raw)
     image_sum = image_raw.sum(axis=2)
@@ -40,11 +45,11 @@ def task2(image):
     in_decreasing = in_increasing[::-1]
     sorted_values = eig_values[in_decreasing]
     sorted_vectors = eig_vectors[:, in_decreasing]
-    print(sorted_vectors[0])
     tot_var = sum(eig_values)
     cum_vars = []
 
     i=0
+
     for eig_value in sorted_values:
         if len(cum_vars) == 0:
             cum_vars.append(eig_value/tot_var)
@@ -58,10 +63,10 @@ def task2(image):
             near_cumulative_variance = cum_vars.index(cum)
             break
 
-
+    print(f"Cumulative variance: {cum_vars[near_cumulative_variance]}")
     cumulative_variance = np.array(cum_vars)
     num_components = len(cumulative_variance)
-    component_indices = np.arange(1, num_components + 1)
+    component_indices = range(1, num_components + 1)
 
     plt.figure()
     plt.plot(component_indices,cumulative_variance * 100,linestyle='-')
@@ -73,17 +78,25 @@ def task2(image):
     plt.axvline(x=near_cumulative_variance+1,  color='black', linestyle='--')
 
     plt.show()
- #Reconstruction
+
+#Reconstruction 95%
+    V = sorted_vectors[:, 0:(near_cumulative_variance + 1)]
+    C_compressed = C @ V
+    C_reconstructed_center = C_compressed @ V.T
+
+    image_reconstructed = C_reconstructed_center + np.mean(image_bw, axis=0)
+    image_reconstructed = np.clip(image_reconstructed, 0, 1)
+
+    plt.imshow(image_reconstructed, cmap='gray')
+    plt.title(f'Reconstructed')
+    plt.show()
+
+
     V = sorted_vectors[:, 0:(near_cumulative_variance+1)//2]
     C_compressed = C @ V
     C_reconstructed_center = C_compressed @ V.T
 
-    # Додаємо вектор середніх значень назад (децентралізація)
-    # mean_vector має бути доступний. np.tile або просто додавання (NumPy сам виконає broadcast)
     image_reconstructed1 = C_reconstructed_center + np.mean(image_bw, axis=0)
-
-    # Обмеження значень: пікселі мають бути в діапазоні [0, 1] або [0, 255]
-    # Оскільки image_bw був у [0, 1], ми обмежуємо результат
     image_reconstructed1 = np.clip(image_reconstructed1, 0, 1)
 
 
@@ -92,63 +105,40 @@ def task2(image):
     C_compressed = C @ V
     C_reconstructed_center = C_compressed @ V.T
 
-    # Додаємо вектор середніх значень назад (децентралізація)
-    # mean_vector має бути доступний. np.tile або просто додавання (NumPy сам виконає broadcast)
     image_reconstructed2 = C_reconstructed_center + np.mean(image_bw, axis=0)
-
-    # Обмеження значень: пікселі мають бути в діапазоні [0, 1] або [0, 255]
-    # Оскільки image_bw був у [0, 1], ми обмежуємо результат
     image_reconstructed2 = np.clip(image_reconstructed2, 0, 1)
 
     V = sorted_vectors[:, 0:(near_cumulative_variance + 1) // 8]
     C_compressed = C @ V
     C_reconstructed_center = C_compressed @ V.T
 
-    # Додаємо вектор середніх значень назад (децентралізація)
-    # mean_vector має бути доступний. np.tile або просто додавання (NumPy сам виконає broadcast)
     image_reconstructed3 = C_reconstructed_center + np.mean(image_bw, axis=0)
-
-    # Обмеження значень: пікселі мають бути в діапазоні [0, 1] або [0, 255]
-    # Оскільки image_bw був у [0, 1], ми обмежуємо результат
     image_reconstructed3 = np.clip(image_reconstructed3, 0, 1)
 
     V = sorted_vectors[:, 0:(near_cumulative_variance + 1) // 12]
     C_compressed = C @ V
     C_reconstructed_center = C_compressed @ V.T
 
-    # Додаємо вектор середніх значень назад (децентралізація)
-    # mean_vector має бути доступний. np.tile або просто додавання (NumPy сам виконає broadcast)
     image_reconstructed4 = C_reconstructed_center + np.mean(image_bw, axis=0)
-
-    # Обмеження значень: пікселі мають бути в діапазоні [0, 1] або [0, 255]
-    # Оскільки image_bw був у [0, 1], ми обмежуємо результат
     image_reconstructed4 = np.clip(image_reconstructed4, 0, 1)
 
     V = sorted_vectors[:, 0:(near_cumulative_variance + 1)]
     C_compressed = C @ V
     C_reconstructed_center = C_compressed @ V.T
 
-    # Додаємо вектор середніх значень назад (децентралізація)
-    # mean_vector має бути доступний. np.tile або просто додавання (NumPy сам виконає broadcast)
     image_reconstructed5 = C_reconstructed_center + np.mean(image_bw, axis=0)
-
-    # Обмеження значень: пікселі мають бути в діапазоні [0, 1] або [0, 255]
-    # Оскільки image_bw був у [0, 1], ми обмежуємо результат
     image_reconstructed5 = np.clip(image_reconstructed5, 0, 1)
 
 
+    plt.figure()
 
-
-
-    plt.figure(figsize=(12, 5))
-
-    # Оригінальне зображення (для порівняння)
+    # Original
     plt.subplot(2, 3, 1)
     plt.imshow(image_bw, cmap='gray')
     plt.title(f'Original: {image_bw.shape[1]}')
     #plt.axis('off')
 
-    # Реконструйоване зображення 1
+    # Variants of reconstruction
     plt.subplot(2, 3, 2)
     plt.imshow(image_reconstructed1, cmap='gray')
     plt.title(f'Components:{(near_cumulative_variance+1)//2}')
@@ -177,11 +167,8 @@ def task2(image):
 
 
 
-#cums , num = task2("puppy.jpeg")
+cums , num = task2("puppy.jpeg")
 
-#print(cums)
-#print(len(cums))
-#print(num)
 
 
 def encrypt_message(message, key_matrix):
@@ -210,5 +197,8 @@ def decrypt_message(encrypt_vector, key_matrix):
 
 message = "Hello World!"
 key_matrix = np.random.randint(0, 256, (len(message), len(message)))
-dec = decrypt_message(encrypt_message(message, key_matrix), key_matrix)
-print(dec)
+encrypted_message = encrypt_message(message, key_matrix)
+dec = decrypt_message(encrypted_message, key_matrix)
+print(f"Original message: {message}")
+print(f"Encrypted message: {encrypted_message}")
+print(f"Decrypted Message: {dec}")
